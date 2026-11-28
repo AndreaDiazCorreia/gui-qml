@@ -1596,6 +1596,26 @@ TestCase {
         tryCompare(review, "opened", false)
     }
 
+    function test_review_warns_that_an_amount_turns_off_use_maximum() {
+        testSendRecipient.address.setAddress("bcrt1qkeptaddress")
+        testSendRecipient.label = ""
+        testSendRecipient.paymentRequestLabel = ""
+        testSendRecipient.message = ""
+        testSendRecipient.amount.satoshi = 0
+        const page = makeVisibleSendPage()
+        const review = findChild(page, "sendPaymentRequestReviewPopup")
+        verify(review !== null)
+        testWalletModel.useMaximum()
+
+        page.applyPaymentRequest("bitcoin:bcrt1qkeptaddress?amount=0.02", "command line")
+        tryCompare(review, "opened", true)
+        compare(review.replacesValues, true)
+        findChild(review, "paymentRequestReviewApplyButton").clicked()
+        tryCompare(review, "opened", false)
+        compare(testSendRecipient.amount.satoshi, 2000000)
+        compare(testWalletModel.maximumRecipient, null)
+    }
+
     function test_psbt_import_does_not_open_during_review() {
         const page = makeVisibleSendPage()
         const review = findChild(page, "sendPaymentRequestReviewPopup")

@@ -610,8 +610,9 @@ PageStack {
                 && root.recipient.address.address !== result.address
             const amountConflict = sourceField !== "amount"
                 && result.hasAmount
-                && root.recipient.amount.satoshi !== 0
-                && root.recipient.amount.satoshi !== result.amountSats
+                && (root.wallet.maximumRecipient === root.recipient
+                    || root.recipient.amount.satoshi !== 0
+                    && root.recipient.amount.satoshi !== result.amountSats)
             const note = paymentRequestNote(result)
             const noteConflict = sourceField !== "label"
                 && note.length > 0
